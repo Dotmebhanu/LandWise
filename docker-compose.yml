@@ -1,0 +1,49 @@
+services:
+  db:
+    image: postgis/postgis:15-3.4
+    environment:
+      POSTGRES_USER: landwise
+      POSTGRES_PASSWORD: landpass
+      POSTGRES_DB: landwise
+    ports:
+      - "5432:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U landwise"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://landwise:landpass@db:5432/landwise
+      MODEL_PATH: /app/model/model.joblib
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+      MAPBOX_TOKEN: ${MAPBOX_TOKEN:-}
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend:/app
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
+
+  frontend:
+    image: node:20
+    working_dir: /app
+    volumes:
+      - ./frontend:/app
+    environment:
+      NEXT_PUBLIC_GEOAPIFY_KEY: ${NEXT_PUBLIC_GEOAPIFY_KEY:-}
+      NEXT_PUBLIC_API_BASE: http://backend:8000
+    command: >
+      sh -c "npm install --legacy-peer-deps && npm run dev -- --hostname 0.0.0.0 -p 3000"
+    ports:
+      - "3000:3000"
+
+volumes:
+  db_data:
+

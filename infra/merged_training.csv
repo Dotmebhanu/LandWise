@@ -1,0 +1,5 @@
+circle_rate,demand_score,connectivity_index,market_price_per_sqyd
+50000,0.72,0.85,63200
+45000,0.65,0.78,58000
+30000,0.40,0.60,36000
+
