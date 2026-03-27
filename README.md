@@ -263,11 +263,6 @@ CREATE TABLE predictions (lat, lng, predicted_price, status, computed_at, ...);
 
 ---
 
-## 📄 License
-
-MIT License — see [LICENSE](LICENSE) for details.
-
----
 
 ## 👤 Author
 
